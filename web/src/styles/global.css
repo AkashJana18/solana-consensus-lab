@@ -153,6 +153,25 @@ button.on { border-color: var(--accent); }
 
 /* ---------- top bar ---------- */
 .topbar { display: flex; align-items: center; gap: 14px; padding: 0 14px; background: var(--surface); }
+/* Embed shell: the host page owns the page chrome. Keep the canvases, the timeline,
+   and a minimal transport; drop the inspector, lessons, and tour. */
+.app.embed .main { grid-template-columns: 1fr; border-top: 0; }
+.app.embed .inspector { display: none; }
+.topbar-minimal { gap: 10px; padding: 0 12px; }
+.topbar-minimal .transport { margin-left: auto; }
+.embed-open {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--ink-2);
+  border-radius: 7px;
+  padding: 5px 9px;
+  font-size: 12px;
+  white-space: nowrap;
+}
+.embed-open:hover { border-color: var(--border-strong); color: var(--ink); }
+@media (max-width: 760px) {
+  .topbar-minimal .embed-open { display: none; }
+}
 .brand { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-right: 6px; white-space: nowrap; }
 .brand b { font-weight: 700; }
 /* The mark is an inline SVG (components/Brand.tsx). Height here, width from the viewBox

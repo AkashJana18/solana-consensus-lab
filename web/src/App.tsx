@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { controller } from './engine/controller';
 import { ensureWasm, listScenarios, loadScenario, validate } from './engine/wasmMain';
 import { CanvasView } from './render/CanvasView';
@@ -10,6 +10,7 @@ import { ScenarioModal } from './components/ScenarioModal';
 import { Timeline } from './components/Timeline';
 import { Tooltip } from './components/Tooltip';
 import { TopBar } from './components/TopBar';
+import { useReducedMotion } from './hooks/useReducedMotion';
 import { lessonRunner } from './lessons/runner';
 import { protocolsFor, useStore, type LabState } from './store/useStore';
 import { pageTitle } from './util/pageTitle';
@@ -41,6 +42,10 @@ export function App() {
   const lessonsOpen = useStore((s) => s.lessonsOpen);
   const lessonId = useStore((s) => s.lesson?.id ?? null);
   const lessonActive = lessonId !== null;
+  const bootUrl = useMemo(() => parseUrlState(location.search), []);
+  const embed = bootUrl.embed === true;
+  const reducedMotion = useReducedMotion();
+  const autoplayed = useRef(false);
 
   // A share link lands on one scenario, one protocol or one lesson, so name it in the tab
   // and in anything reading the rendered title. The static <title> in index.html covers the
@@ -51,7 +56,7 @@ export function App() {
 
   // Boot: load wasm, then hydrate the store from the URL (or defaults).
   useEffect(() => {
-    const url = parseUrlState(location.search);
+    const url = bootUrl;
     void (async () => {
       await ensureWasm();
       const names = listScenarios();
@@ -93,7 +98,7 @@ export function App() {
       if (url.node !== undefined) patch.selectedNode = url.node;
       useStore.getState().set(patch);
     })();
-  }, []);
+  }, [bootUrl]);
 
   // The single choke point: any change to mode / scenario / seed rebuilds the workers.
   const scenarioKey = scenarioJson;
@@ -111,8 +116,19 @@ export function App() {
         s.set({ restoreLesson: null });
         lessonRunner.open(r.id, r.step);
       }
+      if (
+        embed &&
+        bootUrl.autoplay &&
+        !reducedMotion &&
+        bootUrl.tMs === undefined &&
+        bootUrl.lesson === undefined &&
+        !autoplayed.current
+      ) {
+        autoplayed.current = true;
+        controller.play();
+      }
     });
-  }, [wasmReady, mode, scenarioKey, seed]);
+  }, [wasmReady, mode, scenarioKey, seed, embed, bootUrl, reducedMotion]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -142,11 +158,11 @@ export function App() {
 
   const protocols = protocolsFor(mode);
   return (
-    <div className="app">
-      <TopBar />
+    <div className={`app${embed ? ' embed' : ''}`}>
+      <TopBar minimal={embed} />
       <main className="main">
         {/* Floats over the canvases rather than taking a grid column; see .lesson-panel. */}
-        {lessonActive && <LessonPanel />}
+        {!embed && lessonActive && <LessonPanel />}
         <section className={`canvases ${protocols.length > 1 ? 'compare' : ''}`} aria-label="Network animation">
           {fatal && (
             <div className="fatal" role="alert">
@@ -162,13 +178,13 @@ export function App() {
           )}
           {protocols.map((p) => <CanvasView key={p} protocol={p} />)}
         </section>
-        <Inspector />
+        {!embed && <Inspector />}
       </main>
       <Timeline />
-      <ComponentTour />
+      {!embed && <ComponentTour />}
       <Tooltip />
-      {customOpen && <ScenarioModal />}
-      {lessonsOpen && <LessonPicker />}
+      {!embed && customOpen && <ScenarioModal />}
+      {!embed && lessonsOpen && <LessonPicker />}
     </div>
   );
 }

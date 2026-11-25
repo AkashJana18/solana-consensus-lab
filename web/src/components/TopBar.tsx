@@ -150,7 +150,7 @@ function ClockReadout() {
   );
 }
 
-export function TopBar() {
+export function TopBar({ minimal = false }: { minimal?: boolean }) {
 
 
   // Narrow selectors, not useStore(): the controller writes displayTime on nearly every
@@ -208,6 +208,55 @@ export function TopBar() {
       setToast(`Could not build link: ${e instanceof Error ? e.message : String(e)}`);
     }
   };
+
+  if (minimal) {
+    const openFull = () => {
+      const u = new URL(location.href);
+      u.searchParams.delete('embed');
+      u.searchParams.delete('autoplay');
+      window.open(u.toString(), '_blank', 'noopener,noreferrer');
+    };
+    return (
+      <header className="topbar topbar-minimal">
+        <div className="brand">
+          <Brand />
+          <span>
+            Solana <b>Consensus Lab</b>
+          </span>
+        </div>
+        <div className="transport">
+          <button
+            className="primary"
+            onClick={() => controller.toggle()}
+            data-testid="play"
+            aria-label={playing ? 'Pause' : 'Play'}
+            data-tip={`${playing ? 'Pause' : 'Play'} (Space)`}
+          >
+            {playing ? '❚❚' : '▶'}
+          </button>
+          <button onClick={() => controller.stepEvent()} data-tip="Step one engine event (.)" data-testid="step-event" aria-label="Step one event">
+            <span aria-hidden>⏵</span>
+            <span className="lbl"> event</span>
+          </button>
+          <button onClick={() => controller.stepSlot()} data-tip="Advance one slot (→)" data-testid="step-slot" aria-label="Advance one slot">
+            <span aria-hidden>⏵⏵</span>
+            <span className="lbl"> slot</span>
+          </button>
+          <select value={speed} onChange={(e) => set({ speed: Number(e.target.value) })} aria-label="Playback speed" data-tip="Playback speed" data-testid="speed">
+            {SPEEDS.map((v) => (
+              <option key={v} value={v}>
+                {v}×
+              </option>
+            ))}
+          </select>
+        </div>
+        <ClockReadout />
+        <button className="embed-open" onClick={openFull} data-tip="Open the full lab in a new tab" aria-label="Open the full lab">
+          Open full lab ↗
+        </button>
+      </header>
+    );
+  }
 
   return (
     <header className="topbar">

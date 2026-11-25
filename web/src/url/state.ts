@@ -22,6 +22,10 @@ export interface UrlState {
   lesson?: string;
   /** 0-based lesson step. The intro (-1) is encoded by omitting `step`. */
   step?: number;
+  /** Chrome-free layout for embedding the lab on another site. */
+  embed?: boolean;
+  /** Start playback once the first run has configured. Ignored when a lesson or `t` is set. */
+  autoplay?: boolean;
 }
 
 function num(v: string | null): number | undefined {
@@ -58,6 +62,8 @@ export function parseUrlState(search: string): UrlState {
   if (lesson) out.lesson = lesson;
   const step = num(p.get('step'));
   if (step !== undefined) out.step = Math.floor(step);
+  if (p.get('embed') === '1') out.embed = true;
+  if (p.get('autoplay') === '1') out.autoplay = true;
   return out;
 }
 
@@ -76,6 +82,8 @@ export function formatUrlState(st: UrlState): string {
     p.set('lesson', st.lesson);
     if (st.step !== undefined && st.step >= 0) p.set('step', String(st.step));
   }
+  if (st.embed) p.set('embed', '1');
+  if (st.autoplay) p.set('autoplay', '1');
   const q = p.toString();
   return q ? `?${q}` : '';
 }

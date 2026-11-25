@@ -58,6 +58,9 @@ export async function shareUrl(s: LabState, tUs: number): Promise<string> {
 /** Start mirroring the store into the URL. Returns a stop function. */
 export function startUrlSync(): () => void {
   const initial = parseUrlState(location.search);
+  // The embed flag is host chrome, not lab state. Keep it in the address bar while the
+  // rest of the state is mirrored; otherwise the first store flush drops it.
+  const embed = initial.embed === true;
   // Mirrors the boot path in App.tsx: `t` is ignored when the URL also names a lesson.
   pausedTimeUs = initial.tMs === undefined || initial.lesson ? null : Math.round(initial.tMs * 1000);
 
@@ -68,7 +71,9 @@ export function startUrlSync(): () => void {
     timer = null;
     const s = useStore.getState();
     if (!s.wasmReady) return;
-    const qs = formatUrlState(currentUrlState(s, pausedTimeUs));
+    const state = currentUrlState(s, pausedTimeUs);
+    if (embed) state.embed = true;
+    const qs = formatUrlState(state);
     if (qs === last) return;
     last = qs;
     history.replaceState(null, '', location.pathname + qs + location.hash);
