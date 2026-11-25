@@ -194,6 +194,10 @@ Key ideas:
   a custom scenario is deflate-raw + base64url in `s=`. `App` hydrates the store from the URL
   before the first `configure()` and seeks to `t` once it resolves; `startUrlSync` mirrors the
   store back with a debounced `replaceState`, writing `t` only while the clock is paused.
+- **Embed mode** (`?embed=1`). Hides the top-bar controls, inspector, tour, and lessons, keeps
+  the compare canvases and timeline, and adds a minimal transport with an escape hatch to the
+  full lab. `autoplay=1` starts the clock after the first run configures; it is ignored when
+  `t` or a lesson is present. The embed flag survives URL mirroring.
 
 The whole-project map (crates, engine loop, render pipeline, test map, limits) is
 [`docs/architecture.md`](../docs/architecture.md); this section is the front end's own detail.
