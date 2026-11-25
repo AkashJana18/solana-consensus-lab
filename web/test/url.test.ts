@@ -21,6 +21,12 @@ describe('parseUrlState / formatUrlState', () => {
     expect(st).toEqual({});
   });
 
+  it('round-trips the embed and autoplay flags', () => {
+    expect(parseUrlState('?embed=1&autoplay=1')).toEqual({ embed: true, autoplay: true });
+    expect(formatUrlState({ embed: true, autoplay: true })).toBe('?embed=1&autoplay=1');
+    expect(parseUrlState('?embed=0&autoplay=0')).toEqual({});
+  });
+
   it('encodes "no selected node" as none', () => {
     expect(formatUrlState({ node: null })).toBe('?node=none');
     expect(parseUrlState('?node=none')).toEqual({ node: null });
