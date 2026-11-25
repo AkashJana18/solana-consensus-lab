@@ -155,7 +155,7 @@ button.on { border-color: var(--accent); }
 .topbar { display: flex; align-items: center; gap: 14px; padding: 0 14px; background: var(--surface); }
 /* Embed shell: the host page owns the page chrome. Keep the canvases, the timeline,
    and a minimal transport; drop the inspector, lessons, and tour. */
-.app.embed .main { grid-template-columns: 1fr; border-top: 0; }
+.app.embed .main { grid-template-columns: 1fr; grid-template-rows: 1fr; border-top: 0; }
 .app.embed .inspector { display: none; }
 .topbar-minimal { gap: 10px; padding: 0 12px; }
 .topbar-minimal .transport { margin-left: auto; }

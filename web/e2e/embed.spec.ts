@@ -17,3 +17,17 @@ test('embed mode keeps the compare view and drops the app chrome', async ({ page
 
   expect(errors, `console errors: ${errors.join('\n')}`).toEqual([]);
 });
+
+test('embed canvases stack and fill the main area on a phone', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/?embed=1&scenario=ideal&mode=compare&autoplay=0');
+  await expect(page.locator('.canvas-caption .muted').first()).toContainText('slot', { timeout: 30_000 });
+
+  const canvases = await page.locator('.canvas-wrap').all();
+  expect(canvases).toHaveLength(2);
+  const first = await canvases[0].boundingBox();
+  const second = await canvases[1].boundingBox();
+  expect(first?.height ?? 0).toBeGreaterThan(180);
+  expect(second?.height ?? 0).toBeGreaterThan(180);
+  expect(second?.y ?? 0).toBeGreaterThan((first?.y ?? 0) + 100);
+});
