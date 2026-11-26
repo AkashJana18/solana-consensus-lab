@@ -31,3 +31,25 @@ test('embed canvases stack and fill the main area on a phone', async ({ page }) 
   expect(second?.height ?? 0).toBeGreaterThan(180);
   expect(second?.y ?? 0).toBeGreaterThan((first?.y ?? 0) + 100);
 });
+
+test('embed mode ignores a lesson in the URL', async ({ page }) => {
+  await page.goto('/?embed=1&scenario=ideal&mode=compare&lesson=one-tx&autoplay=0');
+  await expect(page.locator('.app.embed')).toBeVisible();
+  await expect(page.locator('.canvas-caption .muted').first()).toContainText('slot', { timeout: 30_000 });
+  await expect(page).toHaveTitle('Ideal · TowerBFT vs Alpenglow · Solana Consensus Lab');
+  await expect(page.locator('.lesson-panel')).toHaveCount(0);
+});
+
+test('autoplay starts the clock in embed mode', async ({ page }) => {
+  await page.goto('/?embed=1&scenario=ideal&mode=compare&autoplay=1');
+  await expect(page.locator('.app.embed')).toBeVisible();
+  await expect(page.getByTestId('play')).toHaveAttribute('aria-label', 'Pause', { timeout: 30_000 });
+});
+
+test('autoplay respects reduced motion', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('/?embed=1&scenario=ideal&mode=compare&autoplay=1');
+  await expect(page.locator('.app.embed')).toBeVisible();
+  await expect(page.locator('.canvas-caption .muted').first()).toContainText('slot', { timeout: 30_000 });
+  await expect(page.getByTestId('play')).toHaveAttribute('aria-label', 'Play');
+});

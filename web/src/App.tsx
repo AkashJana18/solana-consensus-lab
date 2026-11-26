@@ -89,7 +89,7 @@ export function App() {
         notice,
         wasmReady: true,
         restoreTimeUs: url.tMs !== undefined && !url.lesson ? Math.round(url.tMs * 1000) : null,
-        restoreLesson: url.lesson ? { id: url.lesson, step: url.step ?? -1 } : null,
+        restoreLesson: !embed && url.lesson ? { id: url.lesson, step: url.step ?? -1 } : null,
       };
       if (url.seed !== undefined) patch.seed = url.seed;
       if (url.mode) patch.mode = url.mode;
@@ -143,7 +143,7 @@ export function App() {
       else if (e.key === 'ArrowLeft') {
         const slotUs = 400_000;
         controller.seek(controller.time - slotUs);
-      } else if (e.key === 'Enter' && e.target === document.body) {
+      } else if (!embed && e.key === 'Enter' && e.target === document.body) {
         // Lesson shortcut: Enter runs the prediction or advances to the next step.
         const prog = useStore.getState().lesson;
         if (!prog) return;
@@ -154,7 +154,7 @@ export function App() {
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [embed]);
 
   const protocols = protocolsFor(mode);
   return (
