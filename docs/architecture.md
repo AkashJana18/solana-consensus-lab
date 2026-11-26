@@ -352,7 +352,8 @@ What this simulator is, stated plainly so nobody has to guess:
 - **Validator count.** 25 by default, against ~1,500 in the paper's simulations. Propagation is
   simulated per message, so the *shape* of the latency distribution carries over but not its tail.
 - **No Byzantine adversary yet.** Faults model crashes, partitions, delay and loss. Equivocation and
-  double voting (the 20% wall) are milestone M4 in [`grant-roadmap.md`](grant-roadmap.md).
+  double voting (the 20% wall) are funded under core development in
+  [`grant-roadmap.md`](grant-roadmap.md).
 - **No cryptography.** Certificates carry aggregated stake and are trusted on receipt; the 20%
   double-sign argument is argued from thresholds, not from signature checks.
 - **Execution time is a constant** (15 ms) rather than a function of the block's transactions.
